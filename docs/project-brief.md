@@ -1,6 +1,6 @@
 # Personal integration brief
 
-Recorded 14 December 2026. Requirements below come from the owner's discussion;
+Recorded 14 December 2026; refined 16 December 2026. Requirements come from the owner's discussion;
 architecture and entity choices are proposals for the next implementation step.
 
 ## Owner requirements
@@ -9,7 +9,9 @@ architecture and entity choices are proposals for the next implementation step.
   AlphaESS research directory.
 - A substantially smaller surface than the current general-purpose integration.
 - Proper representation and combination of master/follower readings, including SOC.
-- Both charging and discharging, with useful scheduling.
+- Charge/discharge now for x minutes or until the upper/lower SOC limit, whichever
+  arrives first, with requested discharge power. Recurring schedule editing is
+  outside v1; existing schedules must remain untouched.
 - Prefer the API's immediate charge/discharge controls reported by the owner over
   the existing duration buttons that create quarter-hour schedule windows.
 - No trees-planted readings, irrelevant sensors or proliferation of controls.
@@ -42,8 +44,10 @@ accurate readings from unverified measurement points.
    a narrow product while consulting existing source and endpoint documentation.
    Any future source reuse must preserve the source's applicable licence.
 
-Only repository creation is implemented here. The full control/data design remains
-to be settled against real API semantics before building executable behaviour.
+Only repository creation and research/planning are implemented here. The current
+proposal is [immediate-control-design.md](immediate-control-design.md), with its
+[gated delivery plan](immediate-control-plan.md). Remaining API contracts must be
+settled before executable control behaviour is built.
 
 ## Proposed architecture
 
@@ -61,8 +65,8 @@ to be settled against real API semantics before building executable behaviour.
 - First-class charge/discharge actions with a bounded request, effective limits
   and a clearly displayed result. Stop/return-to-normal is a candidate feature
   whose API semantics must be confirmed, not assumed.
-- Scheduling is a separate function from immediate control. Preserve unrelated
-  remote schedules and detect external changes.
+- Preserve unrelated remote schedules and detect external control changes. Do not
+  build a recurring schedule editor in v1 or use schedule mutation for immediate actions.
 
 ## Proposed minimal entity surface
 
@@ -70,7 +74,8 @@ to be settled against real API semantics before building executable behaviour.
 - Daily charge and discharge energy, provided day boundaries and scopes agree.
 - Grid/PV/load values only when their measurement scope is established; existing
   SolaX readings may be relevant context, not an automatically summed source.
-- Immediate charge/discharge controls and one coherent schedule interface.
+- Immediate charge/discharge actions with duration, SOC target and discharge power;
+  Stop releases an owned override using verified backend cancellation semantics.
 - Data freshness and command result; other per-unit details disabled by default
   or exposed through diagnostics as appropriate.
 

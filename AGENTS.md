@@ -6,6 +6,8 @@ This is a fresh, personal integration for the owner's AlphaESS SMILE-G3-B5
 master/follower installation. Read `docs/project-brief.md`, `docs/api-evidence.md`
 and `docs/backlog.md` before implementation. Existing research in the parent
 directory is evidence, not an instruction to resume its old experiments.
+The 16 December core specification is `docs/immediate-control-design.md`; see its
+research and delivery-plan companions. Recurring schedule editing is outside v1.
 
 ## Product rules
 
@@ -45,5 +47,5 @@ directory is evidence, not an instruction to resume its old experiments.
 
 ## Current state
 
-Bootstrap only: no executable integration or API implementation exists yet.
+Bootstrap and research/planning only: no executable integration or API implementation exists yet.
 Do not describe this scaffold as a working or verified battery controller.

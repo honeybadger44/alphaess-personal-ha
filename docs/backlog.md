@@ -1,5 +1,16 @@
 # Development backlog
 
+## 16 December priority update
+
+The clarified core specification is [immediate-control-design.md](immediate-control-design.md),
+with a [gated delivery plan](immediate-control-plan.md) and
+[source research](immediate-control-research-20261216.md).
+Implement immediate duration/SOC-bounded charging and discharging plus essential
+site telemetry first. Recurring schedule editing (item 6 below) is deferred beyond
+v1. No quarter-hour schedule mutation is an acceptable immediate-control fallback.
+
+## Original bootstrap backlog (14 December)
+
 This records next steps, not implemented features or a fully approved control
 design. Bootstrap is complete when the independent repo and these requirements
 are present; live control is a later deliverable.

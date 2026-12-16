@@ -15,8 +15,10 @@ while creating this project.
 
 - Present one battery system, with master and follower identifiable underneath.
 - Show battery SOC, stored energy, battery power and charge/discharge state.
-- Provide immediate charge and discharge controls, plus useful scheduled control.
-- Show the effective start/end, SOC limit and supported power setting together.
+- Charge or discharge now for a specified number of minutes, ending earlier at
+  the upper/lower SOC target, with requested battery-discharge power.
+- Show effective timing, SOC limit and supported power together. Leave recurring
+  schedules untouched; a recurring schedule editor is outside v1.
 - Distinguish requested, accepted, verified, failed and unknown command outcomes.
 - Keep individual unit readings and technical information available as diagnostics.
 - Omit trees planted, carbon equivalents, unused EV features and duplicate entities.
@@ -27,6 +29,9 @@ installation. Missing or stale readings must not become plausible-looking zeros.
 
 ## Starting points
 
+- [Immediate-control design](docs/immediate-control-design.md)
+- [Immediate-control delivery plan](docs/immediate-control-plan.md)
+- [16 December research findings](docs/immediate-control-research-20261216.md)
 - [Requirements and proposed architecture](docs/project-brief.md)
 - [API evidence and unresolved immediate controls](docs/api-evidence.md)
 - [Implementation backlog](docs/backlog.md)

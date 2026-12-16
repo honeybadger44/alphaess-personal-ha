@@ -1,8 +1,22 @@
 # API evidence and immediate controls
 
-Checked 14 December 2026 without sending device or authenticated cloud requests.
+Initial baseline checked 14 December 2026. Updated 16 December; no device or
+authenticated cloud requests were sent.
 
-## What is established
+## 16 December update
+
+AlphaESS portal documentation confirms one-off Charge Now and Discharge Now with
+power, SOC, end time and Stop. A pinned independent portal client supplies a
+site-scoped discharge/status/Stop contract, separate from Open API schedules.
+The charge request discriminator, backend SOC termination semantics, owner-site
+targeting and full telemetry schema still need confirmation. Read the current
+[research findings](immediate-control-research-20261216.md),
+[design](immediate-control-design.md) and [plan](immediate-control-plan.md).
+
+The baseline below records what was known on 14 December; the discharge endpoint
+gap has since narrowed. It is not evidence that immediate control is unavailable.
+
+## 14 December baseline
 
 - The owner reports API controls for charge now and discharge now. These are
   priority requirements; their exact endpoints and request contracts have not

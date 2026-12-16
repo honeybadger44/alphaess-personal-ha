@@ -148,6 +148,30 @@ def test_unrepresentable_expiry_is_reported_as_invalid_session():
         client._set_token({**TOKEN, "expiresIn": 10**400})
 
 
+async def test_verified_charge_payload_accepts_empty_success_response():
+    class Empty(Response):
+        async def read(self):
+            return b""
+
+    client, session = make_client(Empty(None, status=204))
+    assert await client.charge_test("home") is None
+    method, url, kwargs = session.calls[-1]
+    assert method == "POST" and url.endswith("/sites/home/charge-control")
+    assert kwargs["json"] == {"strategy": "Charge", "power": 500, "duration": 5, "targetSoc": 100}
+
+
+async def test_other_charge_payload_is_blocked():
+    client, session = make_client()
+    client.endpoint = "https://test.alphaess.com/api"
+    with pytest.raises(PortalError):
+        await client._http(
+            "POST",
+            client.endpoint + "/internal/v1/sites/home/charge-control",
+            json={"strategy": "Charge", "power": 1000, "duration": 5, "targetSoc": 100},
+        )
+    assert not session.calls
+
+
 async def test_nested_parallel_follower_is_discovered_with_master():
     from custom_components.alphaess_personal.telemetry import validate_roles
 

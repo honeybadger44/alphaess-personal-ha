@@ -59,3 +59,9 @@ Do not describe it as a controller or as tested on the owner's live account/hard
 
 Milestone 2 is authorized: read-only live overview mapped from the provided real-status
 structure, including observedAt freshness. All control exclusions remain in effect.
+
+The owner subsequently authorized one immediate site-level charge test: 500 W,
+5 minutes, target SOC 100%, and supplied the verified Charge request and measured
+response. Version 0.3.0 adds only an explicitly invoked fixed charge_test action.
+This specific authorization supersedes the read-only exclusion for that action
+alone. No automatic start, renewal, write retry, discharge, or schedule writes.

@@ -8,7 +8,7 @@ async def async_get_config_entry_diagnostics(hass, entry):
     data = coordinator.data or {}
     power = data.get("power") if isinstance(data.get("power"), dict) else {}
     return {
-        "milestone": "read_only",
+        "milestone": "fixed_charge_test",
         "last_update_success": coordinator.last_update_success,
         "poll_seconds": coordinator._normal_interval,
         "response_keys": sorted(data),

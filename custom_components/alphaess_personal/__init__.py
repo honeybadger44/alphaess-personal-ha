@@ -1,4 +1,4 @@
-"""Personal AlphaESS telemetry. No battery services or controls are registered."""
+"""Personal AlphaESS telemetry with one explicitly invoked fixed charge test."""
 
 from .const import DOMAIN
 
@@ -61,6 +61,9 @@ async def async_setup_entry(hass, entry):
             via_device=site_identifier,
         )
     await hass.config_entries.async_forward_entry_setups(entry, [Platform.SENSOR])
+    from .actions import register_actions
+
+    register_actions(hass)
     entry.async_on_unload(entry.add_update_listener(_reload))
     return True
 

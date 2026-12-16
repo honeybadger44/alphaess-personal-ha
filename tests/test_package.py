@@ -10,7 +10,7 @@ def test_hacs_package_complete_and_one_integration_only():
     manifest = json.loads((PACKAGE / "manifest.json").read_text())
     assert manifest["domain"] == "alphaess_personal"
     assert manifest["config_flow"] is True
-    assert manifest["version"] == "0.2.0"
+    assert manifest["version"] == "0.3.0"
     for key in ("name", "documentation", "issue_tracker", "codeowners"):
         assert manifest[key]
     assert json.loads((ROOT / "hacs.json").read_text())["homeassistant"] == "2025.12.0"
@@ -44,15 +44,14 @@ def test_translations_match_and_cover_all_flow_errors():
     } <= strings["config"]["error"].keys()
 
 
-def test_runtime_has_no_control_surface_or_device_write_paths():
-    assert not any(
-        (PACKAGE / name).exists()
-        for name in ("services.yaml", "switch.py", "button.py", "number.py", "actions.py")
-    )
+def test_runtime_has_only_the_fixed_test_action_and_no_scheduling_writes():
+    assert not any((PACKAGE / name).exists() for name in ("switch.py", "button.py", "number.py"))
     for file in PACKAGE.glob("*.py"):
         source = file.read_text()
         ast.parse(source)
-        assert "charge-control" not in source
         assert "updateChargeConfigInfo" not in source
         assert "setTimeChargeBySn" not in source
-        assert "async_register(" not in source
+    import yaml
+
+    services = yaml.safe_load((PACKAGE / "services.yaml").read_text())
+    assert set(services) == {"charge_test"}

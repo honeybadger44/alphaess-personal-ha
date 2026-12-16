@@ -1,8 +1,8 @@
-# Install milestone 2 — read-only login and telemetry
+# Install version 0.3.0 — read-only login and telemetry
 
-Version 0.2.0. Requires Home Assistant 2025.12 or newer and your normal AlphaESS
+Version 0.3.0. Requires Home Assistant 2025.12 or newer and your normal AlphaESS
 homeowner portal email/password. This is different from a developer AppID/AppSecret
-or inverter registration key. There are no battery actions, writes or schedules.
+or inverter registration key. This version adds the explicit fixed charge test described in [CHARGE-TEST.md](CHARGE-TEST.md). No schedules are edited.
 Login/session renewal uses POST; discovery and battery status use GET.
 
 ## 1. Upload this repo to GitHub for HACS
@@ -20,7 +20,7 @@ edit `documentation`, `issue_tracker` and `codeowners` in
 
 1. Create a GitHub repository named `alphaess-personal-ha`, under your account,
    visibility **Public**. Leave GitHub's README, licence and .gitignore options off.
-2. Extract `dist/alphaess-personal-ha-0.2.0-source.zip` on your PC.
+2. Extract `dist/alphaess-personal-ha-0.3.0-source.zip` on your PC.
 3. In the empty GitHub repo, choose **uploading an existing file** (or **Add file →
    Upload files**). Drag in the extracted contents, including complete
    `custom_components` and `brand` folders, `hacs.json`, `README.md` and `LICENSE`.
@@ -70,7 +70,7 @@ research project, which contains private site configuration and captures.
 1. Open HACS in HA → three-dot menu → **Custom repositories**.
 2. Add `https://github.com/honeybadger44/alphaess-personal-ha` (or your chosen URL),
    category **Integration**.
-3. Find **AlphaESS Personal (read-only)** and choose **Download**.
+3. Find **AlphaESS Personal** and choose **Download**.
 4. Restart Home Assistant, then refresh your browser.
 5. Open **Settings → Devices & services → Add integration** → **AlphaESS Personal**.
 
@@ -101,13 +101,13 @@ to the **entire portal site**, including any extra ESS in it. Selecting two role
 does not filter that backend total; never add the follower to it again.
 
 If one unit is missing, check the selected account/site in the portal. This
-integration does not bind accounts/devices. To correct roles in v0.2.0, remove
+integration does not bind accounts/devices. To correct roles in v0.3.0, remove
 only this **AlphaESS Personal** entry and add it again with correct selections.
 That removes HA's entry/devices; it does not unbind or reconfigure batteries.
 
 ## 4. Live readings and updating
 
-Version 0.2.0 shows solar, battery, grid and home power in W, battery SOC, derived
+Version 0.3.0 shows solar, battery, grid and home power in W, battery SOC, derived
 battery state and grid connection. Portal status, Last measurement and Last portal
 response are diagnostics. Battery power is positive when discharging, negative
 when charging and zero when idle. Grid sign remains the portal convention.
@@ -130,12 +130,11 @@ manually in the device's entity list if desired.
 
 Default polling remains 60 seconds, configurable to 30-900 seconds in the entry's
 Configure/Options dialog. These are cloud observations, not a continuous local
-stream. Compare the portal Whole Home view at the same time. No battery controls
-or new endpoints were introduced.
+stream. Compare the portal Whole Home view at the same time. Version 0.3.0 additionally exposes only the fixed, manually invoked charge test.
 
 ## Manual installation — no public GitHub repo needed
 
-1. Extract `dist/alphaess-personal-ha-0.2.0-manual-install.zip` on your PC.
+1. Extract `dist/alphaess-personal-ha-0.3.0-manual-install.zip` on your PC.
 2. Using your normal HA file access (for example Samba or Studio Code Server), copy
    `custom_components/alphaess_personal` into `/config/custom_components/alphaess_personal`.
 3. Verify manifest.json is directly inside that folder, not one level deeper.

@@ -1,5 +1,6 @@
 """One status read for the entire site; failed reads invalidate telemetry."""
 
+import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 
@@ -16,6 +17,8 @@ class PersonalCoordinator(DataUpdateCoordinator):
         self.client = client
         self.last_received = None
         self._failures = 0
+        self.charge_test_lock = asyncio.Lock()
+        self.charge_test_attempted = False
         self._normal_interval = entry.options.get("poll_seconds", DEFAULT_POLL_SECONDS)
         super().__init__(
             hass,

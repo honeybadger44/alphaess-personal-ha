@@ -1,7 +1,7 @@
-"""Read-only AlphaESS portal client.
+"""Restricted AlphaESS portal client.
 
 Authentication adapted from ha-alphaess-portal, copyright Daniel Osborne 2026,
-MIT licence. See LICENSE. No inverter-writing interface is provided.
+MIT licence. See LICENSE. The sole write exception is the fixed owner-authorized charge test.
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ def _trusted_endpoint(value: object) -> str:
 
 
 class PortalClient:
-    """Only authentication/session POSTs and allowlisted discovery/status GETs."""
+    """Authentication, allowlisted reads and one strictly fixed commissioning write."""
 
     def __init__(self, session: aiohttp.ClientSession, username: str, password: str):
         self.session = session
@@ -97,7 +97,15 @@ class PortalClient:
                 and re.fullmatch(r"(?:/api)?/users-center/sessions(?:/refresh)?", parsed.path)
             )
         )
-        if not allowed or parsed.query or parsed.fragment:
+        test_write = (
+            method == "POST"
+            and self.endpoint is not None
+            and url.startswith(self.endpoint + "/internal/v1/sites/")
+            and re.fullmatch(r"(?:/api)?/internal/v1/sites/[^/]+/charge-control", parsed.path)
+            and kwargs.get("json")
+            == {"power": 500, "targetSoc": 100, "duration": 5, "strategy": "Charge"}
+        )
+        if not (allowed or test_write) or parsed.query or parsed.fragment:
             raise PortalError("Read-only client refused request")
         if monotonic() < self._retry_at:
             raise PortalRateLimitError(max(1, math.ceil(self._retry_at - monotonic())))
@@ -122,6 +130,8 @@ class PortalClient:
                 if not 200 <= response.status < 300:
                     raise PortalError(f"Portal HTTP {response.status}")
                 raw = await response.read()
+                if test_write and not raw:
+                    return None
                 if len(raw) > 1_048_576:
                     raise PortalError("Portal response too large")
                 return json.loads(raw)
@@ -248,3 +258,16 @@ class PortalClient:
         if not isinstance(data, dict) or not isinstance(data.get("power"), dict):
             raise PortalError("Unsupported telemetry schema")
         return data
+
+    async def charge_test(self, site_id: str):
+        """One exact owner-authorized commissioning request; no write retries."""
+        async with self._lock:
+            if self._token is None:
+                await self._login()
+            elif monotonic() >= self._expires:
+                await self._refresh()
+            return await self._http(
+                "POST",
+                self.endpoint + f"/internal/v1/sites/{quote(str(site_id), safe='')}/charge-control",
+                json={"power": 500, "targetSoc": 100, "duration": 5, "strategy": "Charge"},
+            )

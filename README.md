@@ -1,7 +1,12 @@
 # AlphaESS Personal — read-only milestone 1
 
 A small personal Home Assistant integration for one AlphaESS master/follower site.
-Version **0.1.0**. Requires **Home Assistant 2025.12 or newer**.
+Version **0.1.1**. Requires **Home Assistant 2025.12 or newer**.
+
+Version 0.1.1 fixes parallel-device discovery: a master ESS record's nested
+`followers` are included in site counts and role choices. No additional API
+requests or battery controls are added. After updating, restart HA and start
+setup again so discovery is refreshed.
 
 ## Install and assign your batteries
 

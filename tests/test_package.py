@@ -10,7 +10,7 @@ def test_hacs_package_complete_and_one_integration_only():
     manifest = json.loads((PACKAGE / "manifest.json").read_text())
     assert manifest["domain"] == "alphaess_personal"
     assert manifest["config_flow"] is True
-    assert manifest["version"] == "0.1.0"
+    assert manifest["version"] == "0.1.1"
     for key in ("name", "documentation", "issue_tracker", "codeowners"):
         assert manifest[key]
     assert json.loads((ROOT / "hacs.json").read_text())["homeassistant"] == "2025.12.0"

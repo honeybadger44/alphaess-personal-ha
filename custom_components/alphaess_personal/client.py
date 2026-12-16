@@ -218,11 +218,27 @@ class PortalClient:
             ):
                 raise PortalError("Unexpected devices schema")
             if devices:
+                # Parallel installations return a top-level master with its units
+                # in followers, rather than one top-level ESS record per unit.
+                units = {}
+                for master in devices:
+                    followers = master.get("followers")
+                    if followers is None:
+                        followers = []
+                    if not isinstance(followers, list) or any(
+                        not isinstance(d, dict)
+                        or not isinstance(d.get("sysSn"), str)
+                        or not d["sysSn"]
+                        for d in followers
+                    ):
+                        raise PortalError("Unexpected followers schema")
+                    for unit in (master, *followers):
+                        units.setdefault(unit["sysSn"], unit)
                 found.append(
                     {
                         "id": site_id,
                         "name": str(site.get("name") or "AlphaESS site"),
-                        "devices": devices,
+                        "devices": list(units.values()),
                     }
                 )
         return found

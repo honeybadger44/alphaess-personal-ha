@@ -146,3 +146,38 @@ def test_unrepresentable_expiry_is_reported_as_invalid_session():
     client, _ = make_client()
     with pytest.raises(PortalAuthError):
         client._set_token({**TOKEN, "expiresIn": 10**400})
+
+
+async def test_nested_parallel_follower_is_discovered_with_master():
+    from custom_components.alphaess_personal.telemetry import validate_roles
+
+    master = {
+        "sysSn": "SYNTHETIC-MASTER",
+        "followers": [{"sysSn": "SYNTHETIC-FOLLOWER", "model": "SMILE-G3-B5"}],
+    }
+    client, session = make_client(
+        Response([{"id": "home", "name": "Test home"}]), Response({"ess": [master], "others": []})
+    )
+    sites = await client.discover()
+    devices = sites[0]["devices"]
+    assert [d["sysSn"] for d in devices] == ["SYNTHETIC-MASTER", "SYNTHETIC-FOLLOWER"]
+    validate_roles(devices, "SYNTHETIC-MASTER", "SYNTHETIC-FOLLOWER")
+    assert len(session.calls) == 4  # No extra device requests needed.
+
+
+async def test_follower_repeated_in_flat_list_is_not_counted_twice():
+    follower = {"sysSn": "F"}
+    client, _ = make_client(
+        Response([{"id": "home"}]),
+        Response({"ess": [{"sysSn": "M", "followers": [follower]}, follower]}),
+    )
+    assert [d["sysSn"] for d in (await client.discover())[0]["devices"]] == ["M", "F"]
+
+
+@pytest.mark.parametrize("followers", [{"sysSn": "F"}, [None], [{"model": "unknown"}]])
+async def test_invalid_nested_follower_schema_is_not_silently_dropped(followers):
+    client, _ = make_client(
+        Response([{"id": "home"}]), Response({"ess": [{"sysSn": "M", "followers": followers}]})
+    )
+    with pytest.raises(PortalError, match="schema"):
+        await client.discover()

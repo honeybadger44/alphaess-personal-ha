@@ -1,0 +1,5 @@
+# HA core on Linux installs its own pinned dependencies. Never install these into live HA manually.
+homeassistant==2025.12.5
+pytest>=8,<10
+pytest-asyncio>=1,<2
+ruff>=0.12

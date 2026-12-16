@@ -1,58 +1,71 @@
-# AlphaESS Personal HA
+# AlphaESS Personal — read-only milestone 1
 
-A personal Home Assistant integration for Kip's AlphaESS SMILE-G3-B5
-master/follower battery installation. A fresh project, independent of the
-general-purpose `homeassistant-alphaESS` integration.
+A small personal Home Assistant integration for one AlphaESS master/follower site.
+Version **0.1.0**. Requires **Home Assistant 2025.12 or newer**.
 
-## Status
+## Install and assign your batteries
 
-Repository foundation only. No installable integration, API client, sensors or
-control actions have been implemented yet. Do not copy this directory into Home
-Assistant expecting it to run. No inverter or Home Assistant settings were changed
-while creating this project.
+**Start with [the installation guide](docs/INSTALL.md).** It covers GitHub upload,
+HACS installation, portal login, site selection and master/follower assignment.
+HACS requires a public GitHub repository. A manual-install ZIP is also provided
+for use without a public repo. Nothing has been published automatically.
 
-## What this should do
+The metadata is prepared for `honeybadger44/alphaess-personal-ha`; change its
+manifest links/codeowner if uploading under another account or name.
 
-- Present one battery system, with master and follower identifiable underneath.
-- Show battery SOC, stored energy, battery power and charge/discharge state.
-- Charge or discharge now for a specified number of minutes, ending earlier at
-  the upper/lower SOC target, with requested battery-discharge power.
-- Show effective timing, SOC limit and supported power together. Leave recurring
-  schedules untouched; a recurring schedule editor is outside v1.
-- Distinguish requested, accepted, verified, failed and unknown command outcomes.
-- Keep individual unit readings and technical information available as diagnostics.
-- Omit trees planted, carbon equivalents, unused EV features and duplicate entities.
+## What this version does
 
-Correct aggregation and trustworthy control take priority over entity count.
-Combining two reported numbers is not automatically correct for this parallel
-installation. Missing or stale readings must not become plausible-looking zeros.
+- Login using your normal homeowner portal email/password.
+- Discover sites and ESS inverter serials; select your site and assign two distinct
+  units as master and follower in the setup form.
+- Show whole-site battery SOC and power, portal status and last response time.
+- Keep master/follower identities visible as linked HA devices.
+- Poll every 60 seconds, with configurable interval and failure backoff.
+- Offer grid/home power as disabled-by-default sensors for later comparison.
 
-## Starting points
+**Read-only:** no battery controls, services, buttons, switches, number entities,
+firmware changes or schedule mutations. Authentication/session renewal requires
+POST; discovery and telemetry use only allowlisted GET requests.
 
-- [Simplest personal build plan](docs/simplest-build-plan.md) — current direction:
-  adapt the small portal integration, add immediate charge and essential telemetry.
-- [Immediate-control design](docs/immediate-control-design.md)
-- [Immediate-control delivery plan](docs/immediate-control-plan.md)
-- [16 December research findings](docs/immediate-control-research-20261216.md)
-- [Requirements and proposed architecture](docs/project-brief.md)
-- [API evidence and unresolved immediate controls](docs/api-evidence.md)
-- [Implementation backlog](docs/backlog.md)
-- [Development instructions](AGENTS.md)
+The combined view is the portal's site view; it does not add the follower to an
+already combined master reading. Individual unit telemetry is not invented. Raw
+portal power signs are preserved and must be compared with the portal before
+being used in automations. Missing/offline readings are unavailable, not zero.
+The response timestamp records retrieval, not a verified device measurement time.
 
-## Layout
+## Development
 
 ```text
-custom_components/alphaess_personal/   Reserved HA integration location
-docs/                                Requirements, evidence and development backlog
-tests/                               Reserved for offline behavioural tests
-private/                             Ignored local configuration and captures
+python -m venv .venv
+# Activate .venv with your platform's normal command.
+python -m pip install -r requirements-dev.txt
+python -m pytest
+python -m ruff check custom_components tests scripts
+python scripts/build_release.py
 ```
 
-The proposed HA domain is `alphaess_personal`, separate from the existing
-`alphaess` domain. There are no runtime dependencies yet. Credentials belong in
-HA's config entry once implemented; development credentials and serial mappings
-belong only in ignored local files. No credentials were copied from the parent
-research project.
+HA's full development requirements are intended for Linux. The offline unit suite
+can also run on Windows with HA's Python modules/dependencies available; it uses
+real HA classes with mocked framework/network interactions, not a running HA OS.
+Never install development requirements into your live HA instance.
 
-This is a local Git repository with no remote configured. Publishing or installing
-it into the live HA instance is a separate step.
+Release ZIPs are written to ignored `dist/`. The source-upload ZIP uses Git-tracked
+files and excludes private notes, virtualenvs, Git internals and credentials. The
+manual ZIP contains only the integration folder and licence.
+
+## Verification and scope
+
+This version is tested offline. It has not been authenticated to your live account
+or installed into your HA instance by the build. The portal is a private interface
+and may change. Schema differences need observation and a targeted adjustment,
+not invented measurements or endpoint probes.
+
+[Milestone 1 plan](docs/superpowers/plans/2026-12-16-milestone-1.md) is the implemented
+scope. Earlier immediate-control designs in `docs/` are future research, not
+features in this release. Future controls require a separate implementation step.
+
+Authentication/client structure is adapted from
+[funkmaster-dan/ha-alphaess-portal](https://github.com/funkmaster-dan/ha-alphaess-portal)
+at `7ec7815f3570e048cf2e8976606894cc25d76d78`; telemetry field names/units are supported
+by its original `sensor.py` at `9951519`. MIT attribution is preserved in
+[LICENSE](LICENSE) and inside the distributed integration folder.

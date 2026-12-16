@@ -1,12 +1,10 @@
 # Offline tests
 
-Add behavioural tests alongside the API, aggregation and HA integration code as
-they are implemented. No tests or runtime dependencies are required for the
-documentation-only bootstrap.
+Run `python -m pytest` after installing `requirements-dev.txt` into a development
+venv (Linux is the supported full HA development platform). Tests use synthetic
+portal responses and real HA classes with mocked framework interactions.
+No account/device/HA-server requests are made. Coverage includes read-only HTTP
+guards, discovery, role assignment, telemetry validity, flow errors, reauth,
+poll failures, sensor availability, lifecycle and HACS packaging.
 
-Use synthetic fixtures. Cover double-counting of aggregate master data,
-capacity-weighted SOC for independent banks, missing/stale units, sign and unit
-conversion, ambiguous control timeouts, effective API time precision, midnight
-boundaries and preserving unrelated schedules.
-
-Tests must not contact the LAN, cloud API or live Home Assistant installation.
+A passing suite is not a claim of live-account or HA OS commissioning.

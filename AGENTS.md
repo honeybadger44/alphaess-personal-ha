@@ -50,5 +50,9 @@ Do not build general-purpose compatibility or strip down the old schedule integr
 
 ## Current state
 
-Bootstrap and research/planning only: no executable integration or API implementation exists yet.
-Do not describe this scaffold as a working or verified battery controller.
+The owner authorized milestone 1: a HACS-installable read-only integration with
+portal login, site discovery, master/follower assignment and essential telemetry.
+This supersedes immediate-control implementation for now. No control routes,
+methods, actions, services, switches, buttons or number entities may be included.
+Only authentication/session POSTs and allowlisted discovery/status GETs are allowed.
+Do not describe it as a controller or as tested on the owner's live account/hardware.

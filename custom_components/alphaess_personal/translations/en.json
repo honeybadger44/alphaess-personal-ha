@@ -1,0 +1,50 @@
+{
+  "title": "AlphaESS Personal",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to AlphaESS",
+        "description": "Use your normal AlphaESS homeowner portal email and password, not an Open API AppID. This version reads telemetry only. Login creates a session; it cannot change battery settings.",
+        "data": {"username": "Portal email", "password": "Portal password"}
+      },
+      "site": {
+        "title": "Choose your installation",
+        "description": "Select the site containing your master and follower. Both must appear under the same site. Readings will describe the entire site, not a sum of individual units.",
+        "data": {"site_id": "AlphaESS site"}
+      },
+      "roles": {
+        "title": "Assign master and follower",
+        "description": "Choose each unit by its inverter serial number. Check the AlphaESS app or inverter label; this assignment labels devices in HA and does not change their physical roles. Choose two different units.",
+        "data": {"master": "Master inverter serial", "follower": "Follower inverter serial"}
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "Enter portal credentials that can access the existing site and both assigned inverters.",
+        "data": {"username": "Portal email", "password": "Portal password"}
+      }
+    },
+    "error": {
+      "invalid_auth": "AlphaESS rejected the credentials or session. Check your normal homeowner portal login.",
+      "cannot_connect": "Could not read the portal. It may be unavailable, rate limited or returning an unsupported response. Wait before trying again.",
+      "no_sites": "No sites with ESS devices were found for this account.",
+      "invalid_site": "Choose one of the discovered sites.",
+      "need_two_units": "This site does not contain two distinct ESS serial numbers. Choose the site containing both units.",
+      "invalid_roles": "Choose two different inverter serials belonging to the selected site.",
+      "site_not_found": "These credentials cannot access the configured site and both assigned units.",
+      "unsupported_telemetry": "Could not read the expected site telemetry. This portal response may differ from the supported schema; no configuration was changed."
+    },
+    "abort": {
+      "already_configured": "This AlphaESS site is already configured.",
+      "reauth_successful": "AlphaESS credentials updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Telemetry polling",
+        "description": "How often to read site telemetry. The integration backs off after failures. Changing this setting only changes HA polling.",
+        "data": {"poll_seconds": "Read interval (seconds, 30–900)"}
+      }
+    }
+  }
+}

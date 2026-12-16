@@ -3,6 +3,11 @@
 Status: proposed, 16 December 2026. This is a gated delivery plan, not an instruction
 to run commands against the batteries. Source contracts still need completing.
 
+Current implementation direction: [simplest-build-plan.md](simplest-build-plan.md).
+Reuse the small portal integration's HA/client foundation. The detailed personal
+adaptation plan there supersedes the original module/task decomposition below;
+the API gates and behavioural acceptance cases remain applicable.
+
 Goal: immediate charge/discharge with minutes, directional SOC cutoff and discharge
 power, plus essential site telemetry; no recurring-schedule mutation.
 
@@ -37,7 +42,8 @@ explicitly unavailable. No implementation claims before these gates pass.
   using the verified endpoint/schema facts and exact model interfaces. Dependencies
   and HA minimum version are selected from current HA documentation at that time.
 - [ ] Separate portal transport, models, control lifecycle, aggregation, coordinator
-  and HA glue as listed in the design; do not fork the old schedule machinery.
+  and HA glue as needed, starting from the small portal base. Do not create a generic
+  framework or fork the old schedule machinery.
 
 Deliverable: an executable plan whose tests use synthetic responses and a fake
 clock/transport. Research gaps remain capability gates, not guessed constants.
@@ -46,11 +52,12 @@ clock/transport. Research gaps remain capability gates, not guessed constants.
 
 Task order for that later plan:
 
-1. Typed capability/request/snapshot models and deterministic telemetry normalization.
-2. Portal transport, session handling, owned-site selection and redacted errors.
-3. Site controller with command serialization, remote bounds and read reconciliation.
-4. Status coordinator with freshness/backoff, followed by config flow and small
-   default sensor/action surface in domain `alphaess_personal`.
+1. Adapt/rename the small portal base and retain its source licence; remove its
+   legacy migrations and sensor cleanup. Verify dependency declarations.
+2. Add the verified charge mapping and three actions with validation, serialization,
+   remote bounds and read reconciliation in the existing client/coordinator structure.
+3. Add essential site telemetry and a small personal HA surface in domain
+   `alphaess_personal`. Use specific field mapping, avoiding speculative totals.
 
 For each behaviour, write a failing test, implement the smallest change, then run
 the targeted test. No device-backed tests or credential-required imports.

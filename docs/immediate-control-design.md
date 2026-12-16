@@ -16,8 +16,11 @@ parameter, not an additional required user control unless the backend requires i
 
 ## Approach
 
-The owner chose a fresh personal integration in the earlier discussion. Within
-that choice:
+The owner wants the simplest personal build, revisiting the earlier from-scratch
+proposal. Keep this independent repo and adapt the small portal integration's
+existing HA/client foundation. The [simplest build plan](simplest-build-plan.md)
+supersedes the earlier generic module decomposition and is the current direction.
+Do not strip down the large old HACS integration. Within this approach:
 
 - Recommended: authenticated portal immediate control, plus portal site telemetry
   where its schema and freshness can be established. One account/session and one
@@ -115,12 +118,13 @@ cannot silently be treated as simultaneous. No new wiring or metering assumption
 
 ## Proposed software boundaries
 
-- `portal.py`: session/discovery and source-backed raw request mapping. No scheduling
-  write methods. Transport errors distinguish rejection from ambiguous completion.
-- `models.py`: validated requests, capabilities, timestamps and normalized snapshots.
-- `control.py`: per-site lifecycle/serialization, deadlines and read reconciliation.
-- `telemetry.py`: explicit field scope, sign/unit conversion and aggregation.
-- `coordinator.py`: shared status reads, freshness, rate limits and backoff.
+- Adapt the portal base's `client.py`, `coordinator.py`, `config_flow.py` and entity
+  base, then add one actions module and `sensor.py`. Keep validation and site-state
+  handling close to their users; split further only if actual complexity warrants it.
+- Use one site's verified field mapping instead of a generic aggregation/capability
+  framework. Scheduling write methods are excluded.
+- Remove the base's old migration and sensor-registry cleanup code; retain normal
+  login/session refresh, error handling and source licence attribution.
 - HA config flow, actions and minimal sensors: UI glue, credentials in config
   entries, reauthentication and redacted diagnostics. Setup, status reads and
   teardown do not write; only explicit user control and the owned-run termination

@@ -2,6 +2,10 @@
 
 ## 16 December priority update
 
+Current implementation direction: [simplest-build-plan.md](simplest-build-plan.md).
+Adapt the small portal integration instead of starting from an empty implementation
+or stripping down the large general-purpose HACS integration.
+
 The clarified core specification is [immediate-control-design.md](immediate-control-design.md),
 with a [gated delivery plan](immediate-control-plan.md) and
 [source research](immediate-control-research-20261216.md).

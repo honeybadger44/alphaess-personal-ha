@@ -8,6 +8,9 @@ and `docs/backlog.md` before implementation. Existing research in the parent
 directory is evidence, not an instruction to resume its old experiments.
 The 16 December core specification is `docs/immediate-control-design.md`; see its
 research and delivery-plan companions. Recurring schedule editing is outside v1.
+The simplest implementation direction is `docs/simplest-build-plan.md`: adapt the
+small portal integration, preserve its licence, and keep this personal to one site.
+Do not build general-purpose compatibility or strip down the old schedule integration.
 
 ## Product rules
 

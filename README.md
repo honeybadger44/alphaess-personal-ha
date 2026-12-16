@@ -29,6 +29,8 @@ installation. Missing or stale readings must not become plausible-looking zeros.
 
 ## Starting points
 
+- [Simplest personal build plan](docs/simplest-build-plan.md) — current direction:
+  adapt the small portal integration, add immediate charge and essential telemetry.
 - [Immediate-control design](docs/immediate-control-design.md)
 - [Immediate-control delivery plan](docs/immediate-control-plan.md)
 - [16 December research findings](docs/immediate-control-research-20261216.md)

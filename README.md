@@ -1,12 +1,11 @@
-# AlphaESS Personal — read-only milestone 1
+# AlphaESS Personal — read-only milestone 2
 
 A small personal Home Assistant integration for one AlphaESS master/follower site.
-Version **0.1.1**. Requires **Home Assistant 2025.12 or newer**.
+Version **0.2.0**. Requires **Home Assistant 2025.12 or newer**.
 
-Version 0.1.1 fixes parallel-device discovery: a master ESS record's nested
-`followers` are included in site counts and role choices. No additional API
-requests or battery controls are added. After updating, restart HA and start
-setup again so discovery is refreshed.
+Milestone 2 adds solar power, derived battery state, grid connection and the API's
+measurement timestamp. Grid/home load are enabled by default; integration-disabled
+entries are enabled on upgrade while user-disabled entries stay disabled.
 
 ## Install and assign your batteries
 
@@ -23,20 +22,26 @@ manifest links/codeowner if uploading under another account or name.
 - Login using your normal homeowner portal email/password.
 - Discover sites and ESS inverter serials; select your site and assign two distinct
   units as master and follower in the setup form.
-- Show whole-site battery SOC and power, portal status and last response time.
+- Show whole-site solar, battery and grid power, home load, SOC and battery state.
+- Show grid connection, actual measurement time and separate portal response time.
 - Keep master/follower identities visible as linked HA devices.
 - Poll every 60 seconds, with configurable interval and failure backoff.
-- Offer grid/home power as disabled-by-default sensors for later comparison.
+- Keep grid/home power enabled for the live view, using the portal values as reported.
 
 **Read-only:** no battery controls, services, buttons, switches, number entities,
 firmware changes or schedule mutations. Authentication/session renewal requires
 POST; discovery and telemetry use only allowlisted GET requests.
 
 The combined view is the portal's site view; it does not add the follower to an
-already combined master reading. Individual unit telemetry is not invented. Raw
-portal power signs are preserved and must be compared with the portal before
-being used in automations. Missing/offline readings are unavailable, not zero.
-The response timestamp records retrieval, not a verified device measurement time.
+already combined master reading. Solar zero is preserved. Battery power is positive
+for discharge and negative for charge; battery state is derived from that sign.
+Grid sign remains the portal's convention. Missing/offline readings are unavailable.
+
+`power.observedAt` is the measurement time; the response time is separate. Live
+sensors become unavailable if the measurement is missing, older than the larger of
+180 seconds/three poll intervals, or more than 60 seconds in the future. Timestamp
+sensors remain visible after a successful response so stale data can be diagnosed.
+Mode, battery capacity and reserve are not in real-status and are not invented.
 
 ## Development
 
@@ -65,8 +70,7 @@ or installed into your HA instance by the build. The portal is a private interfa
 and may change. Schema differences need observation and a targeted adjustment,
 not invented measurements or endpoint probes.
 
-[Milestone 1 plan](docs/superpowers/plans/2026-12-16-milestone-1.md) is the implemented
-scope. Earlier immediate-control designs in `docs/` are future research, not
+[Milestone 2 notes](docs/milestone-2.md) describe the current release. Earlier immediate-control designs in `docs/` are future research, not
 features in this release. Future controls require a separate implementation step.
 
 Authentication/client structure is adapted from

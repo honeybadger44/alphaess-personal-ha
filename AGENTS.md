@@ -56,3 +56,6 @@ This supersedes immediate-control implementation for now. No control routes,
 methods, actions, services, switches, buttons or number entities may be included.
 Only authentication/session POSTs and allowlisted discovery/status GETs are allowed.
 Do not describe it as a controller or as tested on the owner's live account/hardware.
+
+Milestone 2 is authorized: read-only live overview mapped from the provided real-status
+structure, including observedAt freshness. All control exclusions remain in effect.

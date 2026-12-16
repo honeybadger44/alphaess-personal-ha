@@ -7,7 +7,7 @@ from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .telemetry import numeric_reading
+from .telemetry import battery_state, numeric_reading, observed_time
 
 # Fields and W/% units from the portal reference's original sensor.py (9951519).
 READINGS = (
@@ -17,6 +17,10 @@ READINGS = (
     ("load", "Home load", "W", SensorDeviceClass.POWER),
     ("status", "Portal system status", None, None),
     ("last_received", "Last portal response", None, SensorDeviceClass.TIMESTAMP),
+    ("solar", "Solar power", "W", SensorDeviceClass.POWER),
+    ("battery_state", "Battery state", None, None),
+    ("grid_status", "Grid connection", None, None),
+    ("observed_at", "Last measurement", None, SensorDeviceClass.TIMESTAMP),
 )
 
 
@@ -42,16 +46,22 @@ class PersonalSensor(CoordinatorEntity, SensorEntity):
             name="AlphaESS Battery System",
             model="Portal whole-site view",
         )
-        if self.key not in ("status", "last_received"):
+        if self.key in ("soc", "battery", "solar", "grid", "load"):
             self._attr_state_class = SensorStateClass.MEASUREMENT
-        else:
+        elif self.key in ("status", "last_received", "observed_at"):
             self._attr_entity_category = EntityCategory.DIAGNOSTIC
-        # Grid/home metering is not yet established for this installation.
-        if self.key in ("grid", "load"):
-            self._attr_entity_registry_enabled_default = False
 
     @property
     def native_value(self):
+        data = self.coordinator.data or {}
+        if self.key == "observed_at":
+            return observed_time(data)
+        if self.key == "battery_state":
+            return battery_state(data)
+        if self.key == "grid_status":
+            power = data.get("power", {})
+            value = power.get("gridStatus") if isinstance(power, dict) else None
+            return value if isinstance(value, str) and value else None
         if self.key == "last_received":
             return self.coordinator.last_received
         if self.key == "status":
@@ -67,6 +77,13 @@ class PersonalSensor(CoordinatorEntity, SensorEntity):
         age = (datetime.now(timezone.utc) - received).total_seconds()
         if age > max(180, self.coordinator._normal_interval * 3):
             return False
+        if self.key not in ("status", "last_received", "observed_at"):
+            stamp = observed_time(self.coordinator.data or {})
+            if stamp is None or (self.coordinator.data or {}).get("status") != "Normal":
+                return False
+            measurement_age = (datetime.now(timezone.utc) - stamp).total_seconds()
+            if not -60 <= measurement_age <= max(180, self.coordinator._normal_interval * 3):
+                return False
         return self.native_value is not None
 
     @property
@@ -77,8 +94,12 @@ class PersonalSensor(CoordinatorEntity, SensorEntity):
             "master_serial": self.coordinator.entry.data["master"],
             "follower_serial": self.coordinator.entry.data["follower"],
             "last_response_received": received.isoformat() if received else None,
-            "measurement_timestamp": "not exposed by this mapping",
+            "measurement_timestamp": observed_time(self.coordinator.data or {}).isoformat()
+            if observed_time(self.coordinator.data or {})
+            else None,
         }
-        if self.key in ("battery", "grid"):
+        if self.key == "battery":
+            attrs["sign_convention"] = "Positive discharging; negative charging"
+        if self.key == "grid":
             attrs["sign_convention"] = "Raw portal sign; verify direction against the portal"
         return attrs

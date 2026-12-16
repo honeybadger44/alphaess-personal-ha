@@ -1,6 +1,6 @@
-# Install milestone 1 — read-only login and telemetry
+# Install milestone 2 — read-only login and telemetry
 
-Version 0.1.1. Requires Home Assistant 2025.12 or newer and your normal AlphaESS
+Version 0.2.0. Requires Home Assistant 2025.12 or newer and your normal AlphaESS
 homeowner portal email/password. This is different from a developer AppID/AppSecret
 or inverter registration key. There are no battery actions, writes or schedules.
 Login/session renewal uses POST; discovery and battery status use GET.
@@ -20,7 +20,7 @@ edit `documentation`, `issue_tracker` and `codeowners` in
 
 1. Create a GitHub repository named `alphaess-personal-ha`, under your account,
    visibility **Public**. Leave GitHub's README, licence and .gitignore options off.
-2. Extract `dist/alphaess-personal-ha-0.1.1-source.zip` on your PC.
+2. Extract `dist/alphaess-personal-ha-0.2.0-source.zip` on your PC.
 3. In the empty GitHub repo, choose **uploading an existing file** (or **Add file →
    Upload files**). Drag in the extracted contents, including complete
    `custom_components` and `brand` folders, `hacs.json`, `README.md` and `LICENSE`.
@@ -101,34 +101,41 @@ to the **entire portal site**, including any extra ESS in it. Selecting two role
 does not filter that backend total; never add the follower to it again.
 
 If one unit is missing, check the selected account/site in the portal. This
-integration does not bind accounts/devices. To correct roles in v0.1.1, remove
+integration does not bind accounts/devices. To correct roles in v0.2.0, remove
 only this **AlphaESS Personal** entry and add it again with correct selections.
 That removes HA's entry/devices; it does not unbind or reconfigure batteries.
 
-## 4. Check the readings
+## 4. Live readings and updating
 
-Default sensors: battery SOC (%), battery power (W), portal system status and
-last portal response time. Grid power/home load exist but are **disabled by default**
-because their metering scope/correctness is unresolved in this installation.
-Enable them in the system device's entity list only if useful.
+Version 0.2.0 shows solar, battery, grid and home power in W, battery SOC, derived
+battery state and grid connection. Portal status, Last measurement and Last portal
+response are diagnostics. Battery power is positive when discharging, negative
+when charging and zero when idle. Grid sign remains the portal convention.
+Solar zero is preserved, not corrected or replaced by a guessed value.
 
-Compare readings with the portal's **Whole Home** view at the same time. Battery
-and grid power preserve the portal's raw signs. Verify direction during a known
-charge/discharge before using those signs in automations. No charging/discharging
-state is inferred from a sign that has not been verified.
+Last measurement comes from power.observedAt. Last portal response is retrieval
+time. Live readings become unavailable if the measurement time is missing,
+invalid, more than 60 seconds ahead, or older than max(180 seconds, three poll
+intervals). Timestamp diagnostics remain visible after a successful response so
+you can see when cloud data is stale. Missing/invalid values never become zero.
 
-Missing, invalid, non-Normal or failed numeric data is **Unavailable**, not zero.
-Zero is retained if the API actually returns it. Last portal response is **retrieval
-time**, not the inverter's measurement time. The current mapping has no verified
-device timestamp and cannot prove cloud measurements are fresh.
+Mode, installed capacity and backup reserve are absent from real-status; they
+are deferred until a verified source is available.
 
-The default poll interval is 60 seconds. The integration entry's **Configure/Options**
-allows 30–900 seconds. Failures slow polling; authentication rejection requests
-reauthentication. Wait after a rate limit rather than repeatedly submitting login.
+To update: HACS -> AlphaESS Personal -> Redownload, then restart HA. Keep the
+existing entry and master/follower assignments. New sensors appear under AlphaESS
+Battery System. Grid/home entries disabled by the integration are enabled on
+upgrade; anything you explicitly disabled yourself remains disabled. Enable those
+manually in the device's entity list if desired.
+
+Default polling remains 60 seconds, configurable to 30-900 seconds in the entry's
+Configure/Options dialog. These are cloud observations, not a continuous local
+stream. Compare the portal Whole Home view at the same time. No battery controls
+or new endpoints were introduced.
 
 ## Manual installation — no public GitHub repo needed
 
-1. Extract `dist/alphaess-personal-ha-0.1.1-manual-install.zip` on your PC.
+1. Extract `dist/alphaess-personal-ha-0.2.0-manual-install.zip` on your PC.
 2. Using your normal HA file access (for example Samba or Studio Code Server), copy
    `custom_components/alphaess_personal` into `/config/custom_components/alphaess_personal`.
 3. Verify manifest.json is directly inside that folder, not one level deeper.

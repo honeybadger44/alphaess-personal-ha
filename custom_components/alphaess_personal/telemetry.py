@@ -1,6 +1,26 @@
 """Source-backed site readings. Never aggregate overlapping master/follower data."""
 
 import math
+from datetime import datetime, timezone
+
+
+def observed_time(data: dict) -> datetime | None:
+    power = data.get("power")
+    value = power.get("observedAt") if isinstance(power, dict) else None
+    if not isinstance(value, str):
+        return None
+    try:
+        stamp = datetime.fromisoformat(value)
+        return stamp.astimezone(timezone.utc) if stamp.tzinfo is not None else None
+    except ValueError:
+        return None
+
+
+def battery_state(data: dict) -> str | None:
+    value = numeric_reading(data, "battery")
+    if value is None:
+        return None
+    return "discharging" if value > 0 else "charging" if value < 0 else "idle"
 
 
 def numeric_reading(data: dict, key: str) -> float | int | None:

@@ -3,6 +3,15 @@
 from .const import DOMAIN
 
 
+def _enable_live_sensors(registry, entry):
+    from homeassistant.helpers import entity_registry as er
+
+    ids = {f"site_{entry.data['site_id']}_{key}" for key in ("grid", "load")}
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if entity.unique_id in ids and entity.disabled_by == er.RegistryEntryDisabler.INTEGRATION:
+            registry.async_update_entity(entity.entity_id, disabled_by=None)
+
+
 async def async_setup_entry(hass, entry):
     from homeassistant.const import Platform
     from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
@@ -29,6 +38,9 @@ async def async_setup_entry(hass, entry):
     coordinator = PersonalCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    from homeassistant.helpers import entity_registry as er
+
+    _enable_live_sensors(er.async_get(hass), entry)
     registry = dr.async_get(hass)
     site_identifier = (DOMAIN, "site:" + entry.data["site_id"])
     registry.async_get_or_create(

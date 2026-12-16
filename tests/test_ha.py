@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -44,7 +44,10 @@ async def test_successful_poll_records_retrieval_time_and_restores_interval():
 
 def test_sensor_uses_site_scope_and_marks_missing_data_unavailable():
     obj = coordinator()
-    obj.data = {"status": "Normal", "power": {"soc": 76, "battery": 1234}}
+    obj.data = {
+        "status": "Normal",
+        "power": {"soc": 76, "battery": 1234, "observedAt": datetime.now(timezone.utc).isoformat()},
+    }
     obj.last_update_success = True
     obj.last_received = datetime.now(timezone.utc)
     soc = PersonalSensor(obj, READINGS[0])
@@ -95,3 +98,55 @@ async def test_only_sensor_platform_is_registered_and_unload_never_writes():
     assert [str(p) for p in platforms] == ["sensor"]
     assert entry.runtime_data is poller
     client.discover.assert_awaited_once()
+
+
+def test_live_grid_and_home_load_are_enabled_by_default():
+    obj = coordinator()
+    for reading in READINGS:
+        if reading[0] in ("grid", "load"):
+            assert PersonalSensor(obj, reading).entity_registry_enabled_default
+
+
+def test_cached_measurements_are_stale_even_after_a_successful_http_read():
+    obj = coordinator()
+    obj.last_update_success = True
+    obj.last_received = datetime.now(timezone.utc)
+    obj.data = {
+        "status": "Normal",
+        "power": {"soc": 70, "observedAt": (obj.last_received - timedelta(minutes=10)).isoformat()},
+    }
+    assert not PersonalSensor(obj, READINGS[0]).available
+
+    stamp = next(r for r in READINGS if r[0] == "observed_at")
+    assert PersonalSensor(obj, stamp).available
+    obj.data["power"]["observedAt"] = (obj.last_received + timedelta(minutes=5)).isoformat()
+    assert not PersonalSensor(obj, READINGS[0]).available
+    obj.data["power"].pop("observedAt")
+    assert not PersonalSensor(obj, READINGS[0]).available
+
+
+def test_upgrade_only_enables_grid_load_disabled_by_integration():
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    from homeassistant.helpers import entity_registry as er
+
+    from custom_components.alphaess_personal import _enable_live_sensors
+
+    registry = MagicMock()
+    entry = SimpleNamespace(entry_id="entry", data={"site_id": "home"})
+    items = [
+        SimpleNamespace(
+            entity_id="sensor.grid",
+            unique_id="site_home_grid",
+            disabled_by=er.RegistryEntryDisabler.INTEGRATION,
+        ),
+        SimpleNamespace(
+            entity_id="sensor.load",
+            unique_id="site_home_load",
+            disabled_by=er.RegistryEntryDisabler.USER,
+        ),
+    ]
+    with patch.object(er, "async_entries_for_config_entry", return_value=items):
+        _enable_live_sensors(registry, entry)
+    registry.async_update_entity.assert_called_once_with("sensor.grid", disabled_by=None)

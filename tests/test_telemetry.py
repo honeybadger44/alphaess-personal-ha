@@ -5,6 +5,33 @@ import pytest
 from custom_components.alphaess_personal.telemetry import numeric_reading, validate_roles
 
 
+def test_measurement_time_and_power_based_battery_state():
+    from datetime import datetime, timezone
+
+    from custom_components.alphaess_personal.telemetry import battery_state, observed_time
+
+    raw = {
+        "status": "Normal",
+        "power": {"solar": 0, "battery": 1500, "observedAt": "2030-01-01T10:00:00Z"},
+    }
+    assert numeric_reading(raw, "solar") == 0
+    assert observed_time(raw) == datetime(2030, 1, 1, 10, tzinfo=timezone.utc)
+    assert battery_state(raw) == "discharging"
+    raw["power"]["battery"] = -500
+    assert battery_state(raw) == "charging"
+    raw["power"]["battery"] = 0
+    assert battery_state(raw) == "idle"
+    raw["power"]["battery"] = None
+    assert battery_state(raw) is None
+
+
+@pytest.mark.parametrize("value", [None, "bad", 1000, "2030-01-01T10:00:00"])
+def test_invalid_or_naive_measurement_time_stays_unknown(value):
+    from custom_components.alphaess_personal.telemetry import observed_time
+
+    assert observed_time({"power": {"observedAt": value}}) is None
+
+
 def test_site_values_are_never_added_to_follower_again():
     raw = {"status": "Normal", "power": {"soc": 76.0, "battery": 1452}}
     assert numeric_reading(raw, "soc") == 76.0
